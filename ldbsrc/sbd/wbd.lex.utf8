@@ -32,6 +32,9 @@ _define LETTER (ChuLX|ChuMc|ChuMn|ChuMe)
  # any number
 _define NUMBER (ChuNX)
 
+# Kannada block characters for no-space sentence starts.
+_define KANNADA_CHAR [\x0C80-\x0CFF]
+
  # all letters which can be capital (e.g. the first letter of a sentence)
 _define CAPITAL (ChuOnlyCapital|ChuCaseAgnostic)
 
@@ -149,7 +152,7 @@ _define RefNumber
  # arrived.:162-164 In
  # .:121,154 The
  # :43, 301
- (NBSPORSP? [:] [0-9]?[0-9]?[0-9](NBSPORSP? [-,‚Äì] NBSPORSP? [0-9]?[0-9]?[0-9])? NBSPORSP?)
+ (NBSPORSP? [:] [0-9]?[0-9]?[0-9](NBSPORSP? [-,ù] NBSPORSP? [0-9]?[0-9]?[0-9])? NBSPORSP?)
  |
  (\[ NBSPORSP? [cC][iI][tT][aA][tT][iI][oO][nN] NBSPORSP [nN][eE][eE][dD][eE][dD] NBSPORSP? \])
  |
@@ -169,6 +172,9 @@ _end
 < ENDPUNCTUATION WHITESPACE+ (ChuPX|WHITESPACE)* > CAPITAL --> _call FnMarkTermPunkt
 
 < ENDPUNCTUATION (ChuPX|WHITESPACE)* > WHITESPACE CAPITAL --> _call FnMarkTermPunkt
+
+# Kannada news text often omits whitespace after sentence-final punctuation.
+< ENDPUNCTUATION > KANNADA_CHAR --> _call FnMarkTermPunkt
 
  # 1. Sentence one." 2. Sentence two.
 < ENDPUNCTUATION WHITESPACE+ (ChuPX|WHITESPACE)* Bullet > WHITESPACE --> _call FnMarkTermPunkt
@@ -211,7 +217,7 @@ _end
  # in qoutes:  ... bbb."
 < ENDPUNCTUATION ["] (WHITESPACE* ENDPUNCTUATION)? > (WHITESPACE) --> EOS
 
- # Classics. p.†320. ... Scribner. pp.†352-366 ... ... Scribner<. pp.†352>-366 ...
+ # Classics. p.ù320. ... Scribner. pp.ù352-366 ... ... Scribner<. pp.ù352>-366 ...
 < ENDPUNCTUATION WHITESPACE+ [pP][pP]?[.] (WHITESPACE)? ([0-9][0-9]?[0-9]?) > (ChuPX|WHITESPACE) --> _call FnNoBreak
 
 
